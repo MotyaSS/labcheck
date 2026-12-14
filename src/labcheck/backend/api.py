@@ -83,7 +83,7 @@ def create_app(
             finally:
                 await engine.dispose()
 
-    app = FastAPI(title="Labcheck", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="Labcheck", version="1.0.0", lifespan=lifespan)
     app.state.jobs = service
 
     @app.get("/health/live")

@@ -1,0 +1,14 @@
+*
+!requirements-dev.txt
+!pyproject.toml
+!alembic.ini
+!migrations/
+!src/
+!scripts/
+!data/
+!tests/
+!config/
+!results/
+**/__pycache__/
+**/*.pyc
+**/*.egg-info/
