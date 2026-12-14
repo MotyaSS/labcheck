@@ -1,0 +1,285 @@
+{
+  "python": "3.14.6",
+  "platform": "macOS-26.3.1-arm64-arm-64bit-Mach-O",
+  "pydantic": "2.14.4",
+  "seed": 4217,
+  "repeats": 3,
+  "queries": 32,
+  "k": 5,
+  "threshold": 0.3,
+  "sizes": [
+    {
+      "n": 100,
+      "scan": {
+        "runs": [
+          {
+            "build_ms": 10.251957981381565,
+            "search_ms": 7.245709013659507,
+            "wall_ms": 17.497666995041072,
+            "comparisons": 3168,
+            "peak_mib": 0.7988758087158203
+          },
+          {
+            "build_ms": 8.769334002863616,
+            "search_ms": 7.470666023436934,
+            "wall_ms": 16.24000002630055,
+            "comparisons": 3168,
+            "peak_mib": 0.7968778610229492
+          },
+          {
+            "build_ms": 7.018541975412518,
+            "search_ms": 6.409958004951477,
+            "wall_ms": 13.428499980363995,
+            "comparisons": 3168,
+            "peak_mib": 0.7945842742919922
+          }
+        ],
+        "median": {
+          "build_ms": 8.769334002863616,
+          "search_ms": 7.245709013659507,
+          "wall_ms": 16.24000002630055,
+          "comparisons": 3168,
+          "peak_mib": 0.7968778610229492
+        },
+        "version": "scan-1/d732caad4dac310bc3d8ae98e5c9c715d9434f2b4bd6a9c9457f9a8d250dc5d6"
+      },
+      "index": {
+        "runs": [
+          {
+            "build_ms": 7.411334023345262,
+            "search_ms": 0.7134999614208937,
+            "wall_ms": 8.124833984766155,
+            "comparisons": 24,
+            "peak_mib": 1.1061897277832031
+          },
+          {
+            "build_ms": 6.918041966855526,
+            "search_ms": 0.75179198756814,
+            "wall_ms": 7.669833954423666,
+            "comparisons": 24,
+            "peak_mib": 1.107773780822754
+          },
+          {
+            "build_ms": 7.228792004752904,
+            "search_ms": 0.6840829737484455,
+            "wall_ms": 7.91287497850135,
+            "comparisons": 24,
+            "peak_mib": 1.1075153350830078
+          }
+        ],
+        "median": {
+          "build_ms": 7.228792004752904,
+          "search_ms": 0.7134999614208937,
+          "wall_ms": 7.91287497850135,
+          "comparisons": 24,
+          "peak_mib": 1.1075153350830078
+        },
+        "version": "rare-grams-1/3/d732caad4dac310bc3d8ae98e5c9c715d9434f2b4bd6a9c9457f9a8d250dc5d6"
+      },
+      "found": 22,
+      "total": 160,
+      "recall_at_k": 0.1375,
+      "speedup_search": 10.155163847843943,
+      "speedup_wall": 2.0523513982494777
+    },
+    {
+      "n": 1000,
+      "scan": {
+        "runs": [
+          {
+            "build_ms": 67.04066699603572,
+            "search_ms": 53.963333019055426,
+            "wall_ms": 121.00400001509115,
+            "comparisons": 31968,
+            "peak_mib": 6.165972709655762
+          },
+          {
+            "build_ms": 70.1762919779867,
+            "search_ms": 55.059832986444235,
+            "wall_ms": 125.23612496443093,
+            "comparisons": 31968,
+            "peak_mib": 6.156695365905762
+          },
+          {
+            "build_ms": 77.07408297574148,
+            "search_ms": 66.5615419857204,
+            "wall_ms": 143.63562496146187,
+            "comparisons": 31968,
+            "peak_mib": 6.150491714477539
+          }
+        ],
+        "median": {
+          "build_ms": 70.1762919779867,
+          "search_ms": 55.059832986444235,
+          "wall_ms": 125.23612496443093,
+          "comparisons": 31968,
+          "peak_mib": 6.156695365905762
+        },
+        "version": "scan-1/72dd7f6bb512fdf8e641f3b71fd50217259d09930100996a74f38cd1e9041036"
+      },
+      "index": {
+        "runs": [
+          {
+            "build_ms": 72.28845899226144,
+            "search_ms": 0.8108749752864242,
+            "wall_ms": 73.09933396754786,
+            "comparisons": 20,
+            "peak_mib": 8.539397239685059
+          },
+          {
+            "build_ms": 68.49112501367927,
+            "search_ms": 0.7422500057145953,
+            "wall_ms": 69.23337501939386,
+            "comparisons": 20,
+            "peak_mib": 8.525983810424805
+          },
+          {
+            "build_ms": 84.05466697877273,
+            "search_ms": 0.8680419996380806,
+            "wall_ms": 84.92270897841081,
+            "comparisons": 20,
+            "peak_mib": 8.52596378326416
+          }
+        ],
+        "median": {
+          "build_ms": 72.28845899226144,
+          "search_ms": 0.8108749752864242,
+          "wall_ms": 73.09933396754786,
+          "comparisons": 20,
+          "peak_mib": 8.525983810424805
+        },
+        "version": "rare-grams-1/3/72dd7f6bb512fdf8e641f3b71fd50217259d09930100996a74f38cd1e9041036"
+      },
+      "found": 20,
+      "total": 160,
+      "recall_at_k": 0.125,
+      "speedup_search": 67.90175386408433,
+      "speedup_wall": 1.7132320934692642
+    },
+    {
+      "n": 5000,
+      "scan": {
+        "runs": [
+          {
+            "build_ms": 337.2243330231868,
+            "search_ms": 414.1042500268668,
+            "wall_ms": 751.3285830500536,
+            "comparisons": 159968,
+            "peak_mib": 30.199790000915527
+          },
+          {
+            "build_ms": 323.415000049863,
+            "search_ms": 370.5831249826588,
+            "wall_ms": 693.9981250325218,
+            "comparisons": 159968,
+            "peak_mib": 30.201068878173828
+          },
+          {
+            "build_ms": 320.83400001283735,
+            "search_ms": 383.7617079843767,
+            "wall_ms": 704.595707997214,
+            "comparisons": 159968,
+            "peak_mib": 30.212018966674805
+          }
+        ],
+        "median": {
+          "build_ms": 323.415000049863,
+          "search_ms": 383.7617079843767,
+          "wall_ms": 704.595707997214,
+          "comparisons": 159968,
+          "peak_mib": 30.201068878173828
+        },
+        "version": "scan-1/3ad38a8569de9d13908a8f24f256a03623a437dd85a6572f7aa636e0e9304b66"
+      },
+      "index": {
+        "runs": [
+          {
+            "build_ms": 360.0871249800548,
+            "search_ms": 0.6644999957643449,
+            "wall_ms": 360.75162497581914,
+            "comparisons": 14,
+            "peak_mib": 46.9265661239624
+          },
+          {
+            "build_ms": 355.59262498281896,
+            "search_ms": 0.6791250198148191,
+            "wall_ms": 356.2717500026338,
+            "comparisons": 14,
+            "peak_mib": 46.9371452331543
+          },
+          {
+            "build_ms": 353.49258402129635,
+            "search_ms": 0.6564159994013608,
+            "wall_ms": 354.1490000206977,
+            "comparisons": 14,
+            "peak_mib": 46.93377876281738
+          }
+        ],
+        "median": {
+          "build_ms": 355.59262498281896,
+          "search_ms": 0.6644999957643449,
+          "wall_ms": 356.2717500026338,
+          "comparisons": 14,
+          "peak_mib": 46.93377876281738
+        },
+        "version": "rare-grams-1/3/3ad38a8569de9d13908a8f24f256a03623a437dd85a6572f7aa636e0e9304b66"
+      },
+      "found": 14,
+      "total": 160,
+      "recall_at_k": 0.0875,
+      "speedup_search": 577.5195040339355,
+      "speedup_wall": 1.9776917703747356
+    }
+  ],
+  "profile_n": 5000,
+  "profile_index": [
+    {
+      "function": "features.py._trigrams",
+      "calls": 5000,
+      "self_ms": 80.709109,
+      "cumulative_ms": 302.898375
+    },
+    {
+      "function": "index.py.add",
+      "calls": 5000,
+      "self_ms": 31.337015000000005,
+      "cumulative_ms": 75.275063
+    },
+    {
+      "function": "features.py.extract",
+      "calls": 5000,
+      "self_ms": 18.597387,
+      "cumulative_ms": 465.875947
+    },
+    {
+      "function": "schema.py.check_encoding",
+      "calls": 65003,
+      "self_ms": 12.984812,
+      "cumulative_ms": 21.527577
+    },
+    {
+      "function": "domain.py.stable_hash",
+      "calls": 10000,
+      "self_ms": 7.447246,
+      "cumulative_ms": 59.354259000000006
+    },
+    {
+      "function": "schema.py.to_domain",
+      "calls": 5000,
+      "self_ms": 7.380006000000001,
+      "cumulative_ms": 22.581249
+    },
+    {
+      "function": "search.py.add",
+      "calls": 5000,
+      "self_ms": 5.164155,
+      "cumulative_ms": 9.003242
+    },
+    {
+      "function": "sources.py._read_lines",
+      "calls": 5001,
+      "self_ms": 3.8324870000000004,
+      "cumulative_ms": 44.780599
+    }
+  ]
+}
