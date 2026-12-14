@@ -221,3 +221,52 @@ async def test_retry_metrics_and_access(database_url, users, raw):
         assert stats["duration_ms"] > 0
         hidden = (await client.get("/diagnostics", headers=headers(users, "foreign"))).json()
         assert sum(hidden["statuses"].values()) == hidden["retries"] == 0
+
+
+async def test_manual_review_history_and_privacy(database_url, users, raw):
+    async with web(database_url, users) as (client, executor):
+        assert (await client.post("/submissions", json=raw)).status_code == 200
+        await client.post(START, json=request())
+        await executor.join()
+        original = (await client.get(REPORTS)).json()
+        rid = original[0]["report_id"]
+        path = f"/reports/{rid}/decisions"
+        feedback = f"/reports/{rid}/feedback"
+        teacher = headers(users, "teacher")
+        assert (await client.get(path, headers=teacher)).json() == []
+        assert (await client.get(feedback)).json() == []
+        body = {
+            "outcome": "policy_violation",
+            "rationale": "private note",
+            "feedback": "Откройте комментарий",
+        }
+        for role in ("other", "student", "foreign"):
+            h = headers(users, role)
+            assert (await client.post(path, headers=h, json=body)).status_code == 404
+            assert (await client.get(path, headers=h)).status_code == 404
+        for role in ("foreign", "other"):
+            assert (await client.get(feedback, headers=headers(users, role))).status_code == 404
+        for invalid in [
+            {"outcome": "policy_violation"},
+            {**body, "rationale": " \t "},
+            {**body, "teacher_id": "spoof"},
+            {**body, "outcome": "unknown"},
+        ]:
+            assert (await client.post(path, json=invalid, headers=teacher)).status_code == 422
+        first = await client.post(path, json=body, headers=teacher)
+        assert first.status_code == 201
+        second = await client.post(
+            path, json={"outcome": "no_issue", "feedback": "Уточнение принято"}, headers=teacher
+        )
+        assert second.status_code == 201
+        assert first.json()["teacher_id"] == "teacher-1"
+        assert first.json()["decision_id"] != second.json()["decision_id"]
+        assert (await client.get(path, headers=teacher)).json() == [first.json(), second.json()]
+        assert (await client.get(REPORTS)).json() == original
+    async with web(database_url, users) as (client, _):
+        student_view = await client.get(feedback)
+        assert "private note" not in student_view.text
+        assert [row["outcome"] for row in student_view.json()] == ["policy_violation", "no_issue"]
+        assert set(student_view.json()[0]) == {"outcome", "feedback", "created_at"}
+        assert student_view.json()[1]["feedback"] == "Уточнение принято"
+        assert len((await client.get(path, headers=teacher)).json()) == 2

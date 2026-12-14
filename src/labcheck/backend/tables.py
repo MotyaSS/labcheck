@@ -70,3 +70,24 @@ class AttemptRow(Base):
     status: Mapped[str]
     error_code: Mapped[str | None]
     analyzer_version: Mapped[str]
+
+
+class DecisionRow(Base):
+    __tablename__ = "teacher_decisions"
+    __table_args__ = (
+        CheckConstraint(
+            "outcome in ('no_issue','needs_clarification','policy_violation')",
+            name="decision_outcome",
+        ),
+        CheckConstraint(
+            "outcome != 'policy_violation' OR length(btrim(rationale)) > 0",
+            name="required_rationale",
+        ),
+    )
+    decision_id: Mapped[str] = mapped_column(primary_key=True)
+    report_id: Mapped[str] = mapped_column(ForeignKey("analysis_reports.report_id"), index=True)
+    teacher_id: Mapped[str]
+    outcome: Mapped[str]
+    rationale: Mapped[str]
+    feedback: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

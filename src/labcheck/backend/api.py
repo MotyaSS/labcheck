@@ -21,6 +21,7 @@ from ..schema import SubmissionInput
 from .access import Conflict, NotFound, Principal, StartRequest
 from .jobs import AnalysisJob, QueueFull
 from .reliability import RetryPolicy
+from .review import DecisionInput, Feedback, ReviewService, TeacherDecision
 from .service import Adapter, JobService
 from .storage import Store
 from .worker import run_process
@@ -47,6 +48,7 @@ def create_app(
         database_url, hide_parameters=True, pool_pre_ping=True, connect_args={"connect_timeout": 3}
     )
     store = Store(async_sessionmaker(engine, expire_on_commit=False), tasks)
+    review = ReviewService(store.sessions)
     service = JobService(
         store,
         concurrency_limit=concurrency_limit,
@@ -154,6 +156,20 @@ def create_app(
     @app.post("/jobs/{jid}/cancel")
     async def cancel(jid: str, actor: Principal = actor_dep) -> AnalysisJob:
         return await service.cancel(jid, actor)
+
+    @app.post("/reports/{rid}/decisions", status_code=201)
+    async def decide(
+        rid: str, body: DecisionInput, actor: Principal = actor_dep
+    ) -> TeacherDecision:
+        return await review.decide(rid, body, actor)
+
+    @app.get("/reports/{rid}/decisions")
+    async def history(rid: str, actor: Principal = actor_dep) -> list[TeacherDecision]:
+        return await review.history(rid, actor)
+
+    @app.get("/reports/{rid}/feedback")
+    async def feedback(rid: str, actor: Principal = actor_dep) -> list[Feedback]:
+        return await review.feedback(rid, actor)
 
     return app
 

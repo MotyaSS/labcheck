@@ -7,9 +7,10 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
+from typing import Annotated
 from uuid import uuid4
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field
 
 from ..reports import AnalysisReport
 
@@ -23,6 +24,13 @@ class Status(StrEnum):
     CANCELLED = "cancelled"
 
 
+def _utc(value: datetime) -> datetime:
+    return value.astimezone(UTC)
+
+
+UTCStamp = Annotated[AwareDatetime, AfterValidator(_utc)]
+
+
 class AnalysisJob(BaseModel):
     model_config = ConfigDict(frozen=True)
     job_id: str = Field(default_factory=lambda: str(uuid4()))
@@ -33,9 +41,9 @@ class AnalysisJob(BaseModel):
     status: Status = Status.QUEUED
     attempt_no: int = Field(default=1, ge=1)
     execution_no: int = Field(default=0, ge=0)
-    created_at: AwareDatetime = Field(default_factory=lambda: datetime.now(UTC))
-    started_at: AwareDatetime | None = None
-    finished_at: AwareDatetime | None = None
+    created_at: UTCStamp = Field(default_factory=lambda: datetime.now(UTC))
+    started_at: UTCStamp | None = None
+    finished_at: UTCStamp | None = None
     error_code: str | None = None
 
     def transition(self, status: Status, error: str | None = None) -> "AnalysisJob":
