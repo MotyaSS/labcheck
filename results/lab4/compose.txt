@@ -1,0 +1,54 @@
+UTC 2026-12-14T22:59:32.684314+00:00
+macOS-26.3.1-arm64-arm-64bit-Mach-O
+$ docker compose version
+Docker Compose version v2.31.0-desktop.2
+$ docker compose config --quiet
+$ docker compose build api checks
+$ docker compose up -d --wait --wait-timeout 120 api test-db
+/health/ready HTTP 200
+$ docker compose exec -T api alembic check
+No new upgrade operations detected.
+$ docker compose exec -T api python -m pip check
+No broken requirements found.
+$ docker compose run --rm checks
+........................................................................ [ 59%]
+..................................................                       [100%]
+122 passed in 6.30s
+$ docker compose run --rm checks python scripts/demo_release.py
+1. Процесс остановлен после вычисления, до записи.
+2. Повторный запуск остановлен сразу после COMMIT.
+3. Один сохранённый отчёт. Декларация заполнена. Указаны инструмент ИИ и цель использования.
+4. Студент видит два комментария. Последний — Пояснение принято.
+{
+  "stops": [
+    "before_save",
+    "after_commit"
+  ],
+  "attempts": [
+    "interrupted",
+    "succeeded"
+  ],
+  "reports": 1,
+  "acknowledged": 1,
+  "decisions": 2,
+  "feedback": "Пояснение принято.",
+  "summary": {
+    "statuses": {
+      "queued": 0,
+      "running": 0,
+      "succeeded": 1,
+      "failed": 0,
+      "timed_out": 0,
+      "cancelled": 0
+    },
+    "duration_ms": 313.617,
+    "retries": 1
+  }
+}
+$ docker compose stop db
+/health/live HTTP 200
+/health/ready HTTP 503
+$ docker compose up -d --wait --wait-timeout 90 db
+/health/ready HTTP 200
+$ docker compose down --volumes --rmi local
+PASS
