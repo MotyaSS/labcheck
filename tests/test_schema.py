@@ -85,3 +85,16 @@ def test_missing_field(raw):
     with pytest.raises(SubmissionError) as err:
         parse_submission(raw)
     assert err.value.field == "student_id"
+
+
+@pytest.mark.parametrize("timestamp", ["2026-09-01T10:01:00+03:60", "2026-09-01X10:01:00Z"])
+def test_malformed_offset_or_separator(raw, timestamp):
+    with pytest.raises(SubmissionError) as err:
+        parse_submission(dict(raw, submitted_at=timestamp))
+    assert err.value.field == "submitted_at"
+
+
+def test_invalid_unicode_does_not_reach_hash(raw):
+    with pytest.raises(SubmissionError) as err:
+        parse_submission(dict(raw, code=chr(0xD800)))
+    assert err.value.field == "code"

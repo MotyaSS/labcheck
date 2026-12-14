@@ -1,5 +1,6 @@
 """Входная схема версии 1 и перевод ошибок в формат приложения."""
 
+import re
 from datetime import datetime
 from typing import Annotated, Self
 
@@ -19,6 +20,17 @@ NonBlank = Annotated[str, StringConstraints(pattern=r"\S")]
 
 class StrictInput(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+
+    @field_validator("*")
+    @classmethod
+    def check_encoding(cls, value: object) -> object:
+        # JSON допускает экранированные непарные суррогаты. В UTF-8 их не сохранить.
+        if isinstance(value, str):
+            try:
+                value.encode("utf-8")
+            except UnicodeEncodeError as exc:
+                raise ValueError("Недопустимый символ Unicode") from exc
+        return value
 
 
 class DeclarationInput(StrictInput):
@@ -57,11 +69,14 @@ class SubmissionInput(StrictInput):
     @field_validator("submitted_at")
     @classmethod
     def check_timestamp(cls, value: str) -> str:
-        try:
-            if datetime.fromisoformat(value).utcoffset() is not None:
-                return value
-        except ValueError:
-            pass
+        # fromisoformat нормализует +03:60 до +04:00. Проверяем смещение до разбора.
+        pattern = r"\d{4}-?\d{2}-?\d{2}[Tt ]\d{2}:?\d{2}(?::?\d{2}(?:[.,]\d+)?)?(?:Z|[+-]\d{2}(?::?[0-5]\d)?)"
+        if re.fullmatch(pattern, value, re.ASCII):
+            try:
+                if datetime.fromisoformat(value).utcoffset() is not None:
+                    return value
+            except ValueError:
+                pass
         raise ValueError("Ожидается дата и время ISO 8601 с часовым поясом")
 
     @model_validator(mode="after")

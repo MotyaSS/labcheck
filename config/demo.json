@@ -1,0 +1,5 @@
+{
+  "submissions": "../data/submissions.jsonl",
+  "assignments": "../data/assignments.json",
+  "analyzers": ["length", "template"]
+}
