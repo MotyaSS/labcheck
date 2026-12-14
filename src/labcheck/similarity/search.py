@@ -1,5 +1,6 @@
 """Сервис сравнения. Способ получения кандидатов задаёт вызывающая сторона."""
 
+import hashlib
 from collections.abc import Iterable
 from typing import Protocol
 
@@ -19,9 +20,12 @@ class Candidates(Protocol):
 
 
 class FullScan:
-    version = "scan-1"
+    @property
+    def version(self) -> str:
+        return f"scan-1/{self._digest.hexdigest()}"
 
     def __init__(self) -> None:
+        self._digest = hashlib.sha256()
         self.items: dict[str, Features] = {}
         self._assignments: dict[str, set[str]] = {}
         self._config: dict[str, str] = {}
@@ -32,6 +36,9 @@ class FullScan:
             raise ValueError(f"Конфликт ID {item.submission_id}")
         if self._config.setdefault(item.assignment_id, item.config_hash) != item.config_hash:
             raise ValueError("Шаблон изменился, пересоберите признаки задания")
+        if existing is not None:
+            return
+        self._digest.update((item.submission_hash + item.config_hash).encode("ascii"))
         self.items[item.submission_id] = item
         self._assignments.setdefault(item.assignment_id, set()).add(item.submission_id)
 

@@ -65,6 +65,10 @@ def _trigrams(code: str, excluded: set[int]) -> dict[Gram, Span]:
     return grams
 
 
+def feature_config(assignment: Assignment) -> str:
+    return stable_hash({"version": VERSION, "assignment": asdict(assignment)})
+
+
 class FeatureCache:
     def __init__(self) -> None:
         self._values: dict[tuple[str, str], Features] = {}
@@ -72,7 +76,7 @@ class FeatureCache:
     def extract(self, item: Submission, assignment: Assignment) -> Features:
         if item.assignment_id != assignment.assignment_id:
             raise ValueError("Шаблон относится к другому заданию")
-        cfg = stable_hash({"version": VERSION, "assignment": asdict(assignment)})
+        cfg = feature_config(assignment)
         digest = item.submission_hash
         key = digest, cfg
         if key in self._values:
