@@ -53,7 +53,7 @@ class Application:
         return self.analysis.analyze(analyzer_id, submission, AnalysisContext(assignment))
 
 
-def _read_assignments(path: Path) -> dict[str, Assignment]:
+def read_assignments(path: Path) -> dict[str, Assignment]:
     entries = TypeAdapter(list[AssignmentInput]).validate_python(decode_json(path.read_bytes()))
     if not entries:
         raise ConfigurationError("Пустой список заданий")
@@ -88,7 +88,7 @@ def build_app(
     try:
         settings = Settings.model_validate(decode_json(config.read_bytes()))
         analyzers = _registry(settings.analyzers, extensions)
-        assignments = _read_assignments(config.parent / settings.assignments)
+        assignments = read_assignments(config.parent / settings.assignments)
     except ValidationError as exc:
         error = exc.errors(include_input=False)[0]
         field = ".".join(map(str, error["loc"]))
