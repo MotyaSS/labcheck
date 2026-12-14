@@ -3,11 +3,13 @@
 import asyncio
 from collections.abc import Awaitable, Callable
 from functools import partial
+from time import perf_counter
 
 from ..domain import Submission
 from ..reports import AnalysisReport
 from .access import Principal, StartRequest
 from .jobs import AnalysisJob, Executor
+from .reliability import RetryPolicy, event, transient
 from .storage import Store
 from .worker import Work, run_process
 
@@ -23,11 +25,13 @@ class JobService:
         queue_limit: int = 20,
         timeout: float = 15,
         adapter: Adapter = run_process,
+        retry: RetryPolicy | None = None,
     ) -> None:
         self.store = store
         self.adapter = adapter
+        self.retry = retry or RetryPolicy()
         self.executor = Executor(
-            store.save,
+            self._save,
             concurrency_limit=concurrency_limit,
             queue_limit=queue_limit,
             timeout=timeout,
@@ -37,15 +41,46 @@ class JobService:
     async def accept(self, item: Submission, actor: Principal) -> str:
         return await self.store.accept(item, actor)
 
-    async def _perform(self, jid: str) -> AnalysisReport:
-        return await self.adapter(await self.store.load_work(jid))
+    async def _save(self, job: AnalysisJob, report: AnalysisReport | None) -> None:
+        number = await self.retry.run(partial(self.store.save, job, report))
+        duration = 0.0
+        if job.started_at and job.finished_at:
+            duration = (job.finished_at - job.started_at).total_seconds() * 1000
+        event(job, number, job.status.value, duration, job.error_code)
+        if job.finished_at is not None:
+            try:
+                await self.retry.run(partial(self.store.acknowledge, job.job_id))
+            except Exception:
+                # COMMIT уже вернул успех. Подтверждение восстановит startup.
+                event(job, number, "unacknowledged", duration, "ack_error")
+
+    async def _perform(self, job: AnalysisJob) -> AnalysisReport:
+        number = job.execution_no + 1
+
+        async def run() -> AnalysisReport:
+            started = perf_counter()
+            try:
+                work = await self.store.load_work(job.job_id)
+                return await self.adapter(work)
+            except Exception as exc:
+                if transient(exc):
+                    event(job, number, "transient", (perf_counter() - started) * 1000, "temporary")
+                raise
+
+        async def again(previous: int) -> None:
+            nonlocal number
+            await self.store.next_attempt(job.job_id, previous)
+            number = previous + 1
+            event(job, number, "retry", 0)
+
+        return await self.retry.run(run, first=number, retrying=again)
 
     def _dispatch(self, job: AnalysisJob) -> None:
-        self.executor.submit(job, partial(self._perform, job.job_id))
+        self.executor.submit(job, partial(self._perform, job))
 
     async def recover(self) -> None:
         # Вызывается до приёма HTTP-запросов. После изменения лимитов очередь может быть меньше.
-        for job in await self.store.recover():
+        for job in await self.store.recover(self.retry.max_attempts):
             if self.executor.full:
                 await self.executor.join()
             self._dispatch(job)

@@ -3,6 +3,7 @@
 import json
 from collections.abc import Mapping
 from dataclasses import asdict
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -13,7 +14,8 @@ from ..reports import AnalysisReport
 from ..schema import parse_submission
 from .access import Conflict, NotFound, Principal, StartRequest
 from .jobs import AnalysisJob, QueueFull, Status
-from .tables import JobRow, ReportRow, SubmissionRow
+from .reliability import event, version
+from .tables import AttemptRow, JobRow, ReportRow, SubmissionRow
 from .worker import Plan, Work
 
 
@@ -26,6 +28,30 @@ def _require(row: SubmissionRow | None, actor: Principal) -> SubmissionRow:
         raise NotFound
     actor.check(row.student_id, row.assignment_id)
     return row
+
+
+def _begin(s: AsyncSession, row: JobRow, now: datetime) -> None:
+    row.execution_no += 1
+    s.add(
+        AttemptRow(
+            job_id=row.job_id,
+            number=row.execution_no,
+            started_at=now,
+            status="running",
+            analyzer_version=version(row.analyzer_id),
+        )
+    )
+
+
+async def _end(s: AsyncSession, row: JobRow, status: str, code: str | None, now: datetime) -> None:
+    if row.execution_no == 0:
+        return
+    attempt = await s.get_one(AttemptRow, (row.job_id, row.execution_no))
+    if attempt.finished_at is not None:
+        return
+    attempt.finished_at = now
+    attempt.status = status
+    attempt.error_code = code
 
 
 class Store:
@@ -160,13 +186,35 @@ class Store:
                 peers=tuple(map(parse_submission, peers)),
             )
 
-    async def save(self, job: AnalysisJob, report: AnalysisReport | None) -> None:
+    async def next_attempt(self, jid: str, previous: int) -> None:
+        async with self.sessions.begin() as s:
+            row = await s.get_one(JobRow, jid, with_for_update=True)
+            if row.status != Status.RUNNING or row.execution_no != previous:
+                raise Conflict
+            now = datetime.now(UTC)
+            await _end(s, row, "transient", "temporary", now)
+            _begin(s, row, now)
+
+    async def save(self, job: AnalysisJob, report: AnalysisReport | None) -> int:
         if (job.status == Status.SUCCEEDED) != (report is not None):
             raise ValueError("Для succeeded нужен один отчёт")
         async with self.sessions.begin() as s:
             row = await s.get_one(JobRow, job.job_id, with_for_update=True)
             original = _job(row)
+            if original.status == job.status:
+                # После неизвестного исхода COMMIT повторяем ту же запись, не вычисление.
+                if report is not None:
+                    prior = await s.get_one(ReportRow, job.job_id)
+                    if prior.payload != report.model_dump(mode="json"):
+                        raise Conflict
+                return row.execution_no
             original.transition(job.status)
+            if job.status == Status.RUNNING:
+                _begin(s, row, job.started_at or datetime.now(UTC))
+            else:
+                await _end(
+                    s, row, job.status.value, job.error_code, job.finished_at or datetime.now(UTC)
+                )
             if report is not None:
                 if (
                     report.submission_id,
@@ -191,6 +239,19 @@ class Store:
             row.started_at = job.started_at
             row.finished_at = job.finished_at
             row.error_code = job.error_code
+            return row.execution_no
+
+    async def acknowledge(self, jid: str) -> None:
+        async with self.sessions.begin() as s:
+            await s.execute(
+                update(JobRow)
+                .where(
+                    JobRow.job_id == jid,
+                    JobRow.finished_at.is_not(None),
+                    JobRow.acknowledged_at.is_(None),
+                )
+                .values(acknowledged_at=func.now())
+            )
 
     async def reports(self, sid: str, actor: Principal) -> list[AnalysisReport]:
         async with self.sessions() as s:
@@ -203,18 +264,66 @@ class Store:
             )
             return [AnalysisReport.model_validate_json(json.dumps(p)) for p in payloads]
 
-    async def recover(self) -> list[AnalysisJob]:
-        async with self.sessions.begin() as s:
-            await s.execute(
-                update(JobRow)
-                .where(JobRow.status == Status.RUNNING.value)
-                .values(
-                    status=Status.FAILED.value, error_code="interrupted", finished_at=func.now()
+    async def ping(self) -> None:
+        async with self.sessions() as s:
+            await s.execute(select(JobRow.acknowledged_at).limit(1))
+
+    async def summary(self, actor: Principal) -> dict[str, object]:
+        if actor.role != "teacher":
+            raise NotFound
+        async with self.sessions() as s:
+            stats = await s.execute(
+                select(
+                    JobRow.status,
+                    func.count(),
+                    func.sum(func.extract("epoch", JobRow.finished_at - JobRow.started_at)),
+                    func.sum(func.greatest(JobRow.execution_no - 1, 0)),
                 )
+                .join(SubmissionRow)
+                .where(SubmissionRow.assignment_id.in_(actor.assignments))
+                .group_by(JobRow.status)
             )
-            waiting = await s.scalars(
+            counts = {state.value: 0 for state in Status}
+            total = 0.0
+            retries = 0
+            for status, count, seconds, extra in stats:
+                counts[status] = count
+                total += float(seconds or 0)
+                retries += int(extra)
+        return {"statuses": counts, "duration_ms": round(total * 1000, 3), "retries": retries}
+
+    async def recover(self, max_attempts: int = 1) -> list[AnalysisJob]:
+        # Политика применяется однократно до допуска запросов одного экземпляра.
+        async with self.sessions.begin() as s:
+            pending = await s.scalars(
                 select(JobRow)
-                .where(JobRow.status == Status.QUEUED.value)
+                .where(JobRow.acknowledged_at.is_(None))
                 .order_by(JobRow.created_at, JobRow.job_id)
+                .with_for_update()
             )
-            return [_job(row) for row in waiting]
+            jobs = []
+            for row in pending:
+                now = datetime.now(UTC)
+                if row.status == Status.RUNNING:
+                    await _end(s, row, "interrupted", "interrupted", now)
+                    event(
+                        _job(row),
+                        row.execution_no,
+                        "interrupted",
+                        (now - (row.started_at or now)).total_seconds() * 1000,
+                        "interrupted",
+                    )
+                    if row.execution_no >= max_attempts:
+                        row.status = Status.FAILED.value
+                        row.finished_at = now
+                        row.error_code = "interrupted"
+                    else:
+                        row.status = Status.QUEUED.value
+                        row.started_at = None
+                if row.status == Status.QUEUED:
+                    jobs.append(_job(row))
+                else:
+                    # Результат и статус уже зафиксированы одной транзакцией.
+                    row.acknowledged_at = now
+                    event(_job(row), row.execution_no, "acknowledged", 0, row.error_code)
+            return jobs

@@ -42,6 +42,8 @@ class JobRow(Base):
     analyzer_id: Mapped[str]
     config_hash: Mapped[str]
     attempt_no: Mapped[int]
+    execution_no: Mapped[int] = mapped_column(server_default="0")
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     owner: Mapped[str]
     idempotency_key: Mapped[str]
     plan: Mapped[dict[str, Any]] = mapped_column(JSONB)
@@ -57,3 +59,14 @@ class ReportRow(Base):
     job_id: Mapped[str] = mapped_column(ForeignKey("analysis_jobs.job_id"), primary_key=True)
     report_id: Mapped[str] = mapped_column(unique=True)
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class AttemptRow(Base):
+    __tablename__ = "analysis_attempts"
+    job_id: Mapped[str] = mapped_column(ForeignKey("analysis_jobs.job_id"), primary_key=True)
+    number: Mapped[int] = mapped_column(primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str]
+    error_code: Mapped[str | None]
+    analyzer_version: Mapped[str]

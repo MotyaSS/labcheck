@@ -13,7 +13,9 @@ def test_settings(monkeypatch):
         "LABCHECK_AUTH", json.dumps({key: {"role": "student", "subject": "student-001"}})
     )
     doc = from_env().openapi()
-    assert len(doc["paths"]) == 5
+    assert {"/health/live", "/health/ready", "/diagnostics", "/submissions", "/jobs/{jid}"} <= doc[
+        "paths"
+    ].keys()
     assert key not in json.dumps(doc)
     monkeypatch.setenv("LABCHECK_AUTH", json.dumps({key: {"role": "admin", "subject": "demo"}}))
     with pytest.raises(ValueError) as error:

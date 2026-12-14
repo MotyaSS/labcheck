@@ -8,6 +8,7 @@ import pytest
 from labcheck.backend.access import Principal, StartRequest
 from labcheck.backend.api import create_app
 from labcheck.backend.jobs import Status
+from labcheck.backend.reliability import RetryPolicy
 from labcheck.backend.worker import analyze
 
 pytestmark = pytest.mark.asyncio
@@ -159,7 +160,7 @@ async def test_startup_policy(database_url, store, student, submission, users):
     running, _ = await store.create("sub-001", student, StartRequest(**request()))
     await store.save(running.transition(Status.RUNNING), None)
     waiting, _ = await store.create("sub-001", student, StartRequest(**request("two")))
-    async with web(database_url, users) as (client, executor):
+    async with web(database_url, users, retry=RetryPolicy(max_attempts=1)) as (client, executor):
         await asyncio.wait_for(executor.join(), 10)
         old = (await client.get("/jobs/" + running.job_id)).json()
         assert old["status"] == "failed" and old["error_code"] == "interrupted"
@@ -182,3 +183,41 @@ async def test_similarity_visibility(database_url, users, raw):
         assert own.json()[0]["findings"][0]["score"] == 1.0
         assert "peer-private" not in own.text
         assert "peer-private" in teacher.text
+
+
+async def test_liveness_without_database(database_url, users, tmp_path):
+    target = database_url.update_query_dict({"host": str(tmp_path / "absent")})
+    async with web(target, users) as (client, _):
+        assert (await client.get("/health/live")).status_code == 200
+        assert (await client.get("/health/ready")).status_code == 503
+        assert (await client.get(REPORTS)).status_code == 503
+
+
+async def test_retry_metrics_and_access(database_url, users, raw):
+    from labcheck.backend.reliability import TemporaryFailure
+
+    calls = 0
+
+    async def adapter(work):
+        nonlocal calls
+        calls += 1
+        if calls < 3:
+            raise TemporaryFailure
+        return analyze(work)
+
+    async with web(database_url, users, adapter=adapter, retry=RetryPolicy(base_delay=0)) as (
+        client,
+        executor,
+    ):
+        assert (await client.get("/health/ready")).status_code == 200
+        await client.post("/submissions", json=raw)
+        job = (await client.post(START, json=request())).json()
+        await asyncio.wait_for(executor.join(), 3)
+        assert calls == 3
+        assert (await client.get("/jobs/" + job["job_id"])).json()["execution_no"] == 3
+        assert (await client.get("/diagnostics")).status_code == 404
+        stats = (await client.get("/diagnostics", headers=headers(users, "teacher"))).json()
+        assert stats["statuses"]["succeeded"] == 1 and stats["retries"] == 2
+        assert stats["duration_ms"] > 0
+        hidden = (await client.get("/diagnostics", headers=headers(users, "foreign"))).json()
+        assert sum(hidden["statuses"].values()) == hidden["retries"] == 0

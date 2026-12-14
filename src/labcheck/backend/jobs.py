@@ -32,6 +32,7 @@ class AnalysisJob(BaseModel):
     config_hash: str
     status: Status = Status.QUEUED
     attempt_no: int = Field(default=1, ge=1)
+    execution_no: int = Field(default=0, ge=0)
     created_at: AwareDatetime = Field(default_factory=lambda: datetime.now(UTC))
     started_at: AwareDatetime | None = None
     finished_at: AwareDatetime | None = None
@@ -154,8 +155,12 @@ class Executor:
                 if owner is not None and owner.cancelling():
                     raise
                 final = job.transition(Status.CANCELLED)
-            except Exception:
-                final = job.transition(Status.FAILED, "analyzer_error")
+            except Exception as exc:
+                from .reliability import transient
+
+                final = job.transition(
+                    Status.FAILED, "retries_exhausted" if transient(exc) else "analyzer_error"
+                )
             else:
                 if ticket.cancelled:
                     final = job.transition(Status.CANCELLED)
