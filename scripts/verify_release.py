@@ -114,6 +114,16 @@ def verify(record: Path) -> None:
         finally:
             # Имя создаётся заново при каждом запуске. Основной проект не затрагивается.
             compose("down", "--volumes", "--rmi", "local")
+            # Для run --rm в Compose 2.31 может остаться тег образа без контейнера.
+            for service in ("checks", "api"):
+                image = f"{name}-{service}:latest"
+                if subprocess.check_output(["docker", "image", "ls", "-q", image], env=env).strip():
+                    subprocess.run(
+                        ["docker", "image", "rm", image],
+                        env=env,
+                        check=True,
+                        stdout=subprocess.DEVNULL,
+                    )
         note("PASS")
 
 
