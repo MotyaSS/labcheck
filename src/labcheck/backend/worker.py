@@ -1,6 +1,7 @@
 """Адаптер синхронных проверок. Обмен с дочерним процессом только через JSON."""
 
 import asyncio
+import os
 import sys
 from typing import Literal
 
@@ -74,6 +75,7 @@ async def run_process(work: Work) -> AnalysisReport:
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,
+        env={k: v for k, v in os.environ.items() if not k.startswith(("LABCHECK_", "PG"))},
     )
     try:
         output, _ = await child.communicate(payload.encode("utf-8"))

@@ -65,6 +65,8 @@ class Store:
         async with self.sessions.begin() as s:
             # Строка сдачи сериализует выдачу attempt_no для одной неизменяемой версии.
             item = _require(await s.get(SubmissionRow, sid, with_for_update=True), actor)
+            if item.assignment_id not in self.assignments:
+                raise NotFound
             query = select(JobRow).where(
                 JobRow.owner == actor.scope, JobRow.idempotency_key == request.idempotency_key
             )
