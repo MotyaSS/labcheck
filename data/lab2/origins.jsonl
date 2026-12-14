@@ -1,0 +1,62 @@
+{"submission_id": "sub-001", "assignment_id": "assignment-01", "family_id": "lecture-1", "split": "tune", "source": "lecture", "variant": "original", "parent_id": null}
+{"submission_id": "sub-002", "assignment_id": "assignment-01", "family_id": "lecture-1", "split": "tune", "source": "lecture", "variant": "copy", "parent_id": "sub-001"}
+{"submission_id": "sub-003", "assignment_id": "assignment-01", "family_id": "lecture-1", "split": "tune", "source": "lecture", "variant": "rename", "parent_id": "sub-001"}
+{"submission_id": "sub-004", "assignment_id": "assignment-01", "family_id": "lecture-4", "split": "tune", "source": "lecture", "variant": "original", "parent_id": null}
+{"submission_id": "sub-005", "assignment_id": "assignment-01", "family_id": "lecture-1", "split": "tune", "source": "lecture", "variant": "remove condition", "parent_id": "sub-001"}
+{"submission_id": "sub-006", "assignment_id": "assignment-01", "family_id": "lecture-6", "split": "tune", "source": "lecture", "variant": "original", "parent_id": null}
+{"submission_id": "sub-007", "assignment_id": "assignment-01", "family_id": "lecture-1", "split": "tune", "source": "lecture", "variant": "format", "parent_id": "sub-001"}
+{"submission_id": "sub-008", "assignment_id": "assignment-01", "family_id": "lecture-8", "split": "tune", "source": "lecture", "variant": "syntax error", "parent_id": null}
+{"submission_id": "sub-009", "assignment_id": "assignment-01", "family_id": "lecture-9", "split": "tune", "source": "lecture", "variant": "comment only", "parent_id": null}
+{"submission_id": "sub-010", "assignment_id": "assignment-01", "family_id": "lecture-10", "split": "tune", "source": "lecture", "variant": "stub", "parent_id": null}
+{"submission_id": "sub-011", "assignment_id": "assignment-01", "family_id": "lecture-4", "split": "tune", "source": "lecture", "variant": "rename", "parent_id": "sub-004"}
+{"submission_id": "sub-012", "assignment_id": "assignment-01", "family_id": "lecture-1", "split": "tune", "source": "lecture", "variant": "new version", "parent_id": "sub-001"}
+{"submission_id": "even-1a", "assignment_id": "even", "family_id": "even-1", "split": "tune", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "even-1b", "assignment_id": "even", "family_id": "even-1", "split": "tune", "source": "synthetic", "variant": "format", "parent_id": "even-1a"}
+{"submission_id": "even-1c", "assignment_id": "even", "family_id": "even-1", "split": "tune", "source": "synthetic", "variant": "rename + alias", "parent_id": "even-1a"}
+{"submission_id": "even-2a", "assignment_id": "even", "family_id": "even-2", "split": "tune", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "even-2b", "assignment_id": "even", "family_id": "even-2", "split": "tune", "source": "synthetic", "variant": "format", "parent_id": "even-2a"}
+{"submission_id": "even-2c", "assignment_id": "even", "family_id": "even-2", "split": "tune", "source": "synthetic", "variant": "rename + alias", "parent_id": "even-2a"}
+{"submission_id": "even-3a", "assignment_id": "even", "family_id": "even-3", "split": "tune", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "even-3b", "assignment_id": "even", "family_id": "even-3", "split": "tune", "source": "synthetic", "variant": "format", "parent_id": "even-3a"}
+{"submission_id": "even-3c", "assignment_id": "even", "family_id": "even-3", "split": "tune", "source": "synthetic", "variant": "rename + alias", "parent_id": "even-3a"}
+{"submission_id": "even-4a", "assignment_id": "even", "family_id": "even-4", "split": "tune", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "even-4b", "assignment_id": "even", "family_id": "even-4", "split": "tune", "source": "synthetic", "variant": "format", "parent_id": "even-4a"}
+{"submission_id": "even-4c", "assignment_id": "even", "family_id": "even-4", "split": "tune", "source": "synthetic", "variant": "rename + alias", "parent_id": "even-4a"}
+{"submission_id": "even-5a", "assignment_id": "even", "family_id": "even-5", "split": "eval", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "even-5b", "assignment_id": "even", "family_id": "even-5", "split": "eval", "source": "synthetic", "variant": "format", "parent_id": "even-5a"}
+{"submission_id": "even-5c", "assignment_id": "even", "family_id": "even-5", "split": "eval", "source": "synthetic", "variant": "rename + alias", "parent_id": "even-5a"}
+{"submission_id": "even-6a", "assignment_id": "even", "family_id": "even-6", "split": "eval", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "even-6b", "assignment_id": "even", "family_id": "even-6", "split": "eval", "source": "synthetic", "variant": "format", "parent_id": "even-6a"}
+{"submission_id": "even-6c", "assignment_id": "even", "family_id": "even-6", "split": "eval", "source": "synthetic", "variant": "rename + alias", "parent_id": "even-6a"}
+{"submission_id": "even-7a", "assignment_id": "even", "family_id": "even-7", "split": "eval", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "even-7b", "assignment_id": "even", "family_id": "even-7", "split": "eval", "source": "synthetic", "variant": "format", "parent_id": "even-7a"}
+{"submission_id": "even-7c", "assignment_id": "even", "family_id": "even-7", "split": "eval", "source": "synthetic", "variant": "rename + alias", "parent_id": "even-7a"}
+{"submission_id": "even-8a", "assignment_id": "even", "family_id": "even-8", "split": "eval", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "even-8b", "assignment_id": "even", "family_id": "even-8", "split": "eval", "source": "synthetic", "variant": "format", "parent_id": "even-8a"}
+{"submission_id": "even-8c", "assignment_id": "even", "family_id": "even-8", "split": "eval", "source": "synthetic", "variant": "rename + alias", "parent_id": "even-8a"}
+{"submission_id": "words-1a", "assignment_id": "words", "family_id": "words-1", "split": "tune", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "words-1b", "assignment_id": "words", "family_id": "words-1", "split": "tune", "source": "synthetic", "variant": "format", "parent_id": "words-1a"}
+{"submission_id": "words-1c", "assignment_id": "words", "family_id": "words-1", "split": "tune", "source": "synthetic", "variant": "rename", "parent_id": "words-1a"}
+{"submission_id": "words-2a", "assignment_id": "words", "family_id": "words-2", "split": "tune", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "words-2b", "assignment_id": "words", "family_id": "words-2", "split": "tune", "source": "synthetic", "variant": "format", "parent_id": "words-2a"}
+{"submission_id": "words-2c", "assignment_id": "words", "family_id": "words-2", "split": "tune", "source": "synthetic", "variant": "rename", "parent_id": "words-2a"}
+{"submission_id": "words-3a", "assignment_id": "words", "family_id": "words-3", "split": "tune", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "words-3b", "assignment_id": "words", "family_id": "words-3", "split": "tune", "source": "synthetic", "variant": "format", "parent_id": "words-3a"}
+{"submission_id": "words-3c", "assignment_id": "words", "family_id": "words-3", "split": "tune", "source": "synthetic", "variant": "rename", "parent_id": "words-3a"}
+{"submission_id": "words-4a", "assignment_id": "words", "family_id": "words-4", "split": "tune", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "words-4b", "assignment_id": "words", "family_id": "words-4", "split": "tune", "source": "synthetic", "variant": "format", "parent_id": "words-4a"}
+{"submission_id": "words-4c", "assignment_id": "words", "family_id": "words-4", "split": "tune", "source": "synthetic", "variant": "rename", "parent_id": "words-4a"}
+{"submission_id": "words-5a", "assignment_id": "words", "family_id": "words-5", "split": "eval", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "words-5b", "assignment_id": "words", "family_id": "words-5", "split": "eval", "source": "synthetic", "variant": "format", "parent_id": "words-5a"}
+{"submission_id": "words-5c", "assignment_id": "words", "family_id": "words-5", "split": "eval", "source": "synthetic", "variant": "rename", "parent_id": "words-5a"}
+{"submission_id": "words-6a", "assignment_id": "words", "family_id": "words-6", "split": "eval", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "words-6b", "assignment_id": "words", "family_id": "words-6", "split": "eval", "source": "synthetic", "variant": "format", "parent_id": "words-6a"}
+{"submission_id": "words-6c", "assignment_id": "words", "family_id": "words-6", "split": "eval", "source": "synthetic", "variant": "rename", "parent_id": "words-6a"}
+{"submission_id": "words-7a", "assignment_id": "words", "family_id": "words-7", "split": "eval", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "words-7b", "assignment_id": "words", "family_id": "words-7", "split": "eval", "source": "synthetic", "variant": "format", "parent_id": "words-7a"}
+{"submission_id": "words-7c", "assignment_id": "words", "family_id": "words-7", "split": "eval", "source": "synthetic", "variant": "rename", "parent_id": "words-7a"}
+{"submission_id": "words-8a", "assignment_id": "words", "family_id": "words-8", "split": "eval", "source": "synthetic", "variant": "original", "parent_id": null}
+{"submission_id": "words-8b", "assignment_id": "words", "family_id": "words-8", "split": "eval", "source": "synthetic", "variant": "format", "parent_id": "words-8a"}
+{"submission_id": "words-8c", "assignment_id": "words", "family_id": "words-8", "split": "eval", "source": "synthetic", "variant": "rename", "parent_id": "words-8a"}
+{"submission_id": "empty-1", "assignment_id": "even", "family_id": "empty-1", "split": "eval", "source": "synthetic", "variant": "placeholder", "parent_id": null}
+{"submission_id": "empty-2", "assignment_id": "even", "family_id": "empty-2", "split": "eval", "source": "synthetic", "variant": "placeholder", "parent_id": null}

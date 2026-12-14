@@ -1,0 +1,23 @@
+[
+  {
+    "assignment_id": "assignment-01",
+    "allowed_template": "from typing import Iterable\n",
+    "requirements": [
+      "Наличие функции solve"
+    ]
+  },
+  {
+    "assignment_id": "even",
+    "allowed_template": "from typing import Iterable\n\ndef solve(values: Iterable[int]) -> int:\n",
+    "requirements": [
+      "Подсчитать количество чётных чисел."
+    ]
+  },
+  {
+    "assignment_id": "words",
+    "allowed_template": "from collections import Counter\n",
+    "requirements": [
+      "Подсчитать количество различных слов."
+    ]
+  }
+]
