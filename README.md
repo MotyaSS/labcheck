@@ -1,7 +1,8 @@
 # Labcheck
 
 Учебный проект Backend на Python. ЛР 1 отвечает за приём сдач, ЛР 2 добавляет
-поиск похожего кода и проверку качества на размеченных парах. Код студента
+поиск похожего кода и оценку качества. В ЛР 3 появились очередь с отменой,
+HTTP API и хранение истории в PostgreSQL. Код студента
 анализируется как текст. Все входные данные учебные.
 
 ## Запуск
@@ -20,6 +21,77 @@ python -m labcheck demo sub-001
 Последняя команда выводит JSON с итогами импорта и двумя отчётами. Для
 `sub-001` ожидаются одна непустая строка текста, три строки кода и разрешённое
 совпадение на первой строке кода. У обоих наблюдений `score` равен `null`.
+
+## ЛР 3. FastAPI и PostgreSQL
+
+[Отчёт, жизненный цикл и защита](docs/lab-3.md) · [Результаты измерений](results/lab3/timing.json)
+
+Для демонстрации нужны PostgreSQL 16 и две отдельные базы. Если локальный сервер
+уже настроен, укажите его адреса в `LABCHECK_DATABASE_URL` и `LABCHECK_TEST_URL`.
+Формат адреса — `postgresql+psycopg://user:password@host:port/database`.
+Имя второй базы должно оканчиваться на `_test`. Роль должна иметь право создавать
+схемы. Не используйте рабочие базы с чужими данными.
+
+Один из вариантов для чистого старта на macOS или Linux с Docker — выполнить
+следующие команды в том же терминале после активации окружения. Контейнер
+временный, при остановке данные этой демонстрации удалятся.
+
+```bash
+export POSTGRES_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+docker run -d --rm --name labcheck-pg -p 127.0.0.1:55439:5432 \
+  -e POSTGRES_PASSWORD -e POSTGRES_DB=labcheck postgres:16-alpine
+until docker exec labcheck-pg pg_isready -h 127.0.0.1 -U postgres -d labcheck; do sleep 1; done
+docker exec labcheck-pg createdb -U postgres labcheck_test
+export LABCHECK_DATABASE_URL="postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@127.0.0.1:55439/labcheck"
+export LABCHECK_TEST_URL="${LABCHECK_DATABASE_URL}_test"
+```
+
+### Миграция, тесты и защита
+
+```bash
+alembic upgrade head
+alembic check
+python -m pytest -q
+python scripts/demo_api.py
+python scripts/measure_jobs.py --out build/jobs.json
+```
+
+Без `LABCHECK_TEST_URL` восемь интеграционных тестов будут пропущены.
+Для каждого такого теста создаётся и затем удаляется отдельная случайная схема.
+Только для демонстрации используйте одну выделенную БД без других запущенных
+экземпляров API. Скрипт на macOS или Linux сам запускает и останавливает два
+процесса Uvicorn по очереди и оставляет учебный пример в БД.
+
+### Отдельный запуск сервиса
+
+В тестовой конфигурации токен студента связан с `student-001`, преподавателю
+доступно задание `assignment-01`. Локальные ключи создаются при запуске.
+Не сохраняйте их в репозитории.
+
+```bash
+export LAB_STUDENT="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+export LAB_TEACHER="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+export LABCHECK_AUTH="$(python - <<'PY'
+import json
+import os
+print(json.dumps({
+    os.environ["LAB_STUDENT"]: {"role": "student", "subject": "student-001"},
+    os.environ["LAB_TEACHER"]: {
+        "role": "teacher", "subject": "teacher-1", "assignments": ["assignment-01"]
+    }
+}))
+PY
+)"
+python -m uvicorn labcheck.backend.api:from_env --factory --workers 1 --host 127.0.0.1 --port 8000
+```
+
+Откройте [локальную документацию](http://127.0.0.1:8000/docs) и введите один из
+сгенерированных токенов через Authorize. Для импорта студента подходит первая
+строка [учебного набора](data/submissions.jsonl). После завершения остановите
+Uvicorn сочетанием Ctrl+C. Если использовали временный контейнер, после проверки
+сохранности отчётов его можно остановить командой `docker stop labcheck-pg`.
+
+Теги ЛР 3 — `lab-3-stage-a` и `lab-3`.
 
 ## ЛР 2. Сравнение работ
 
