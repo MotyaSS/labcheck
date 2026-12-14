@@ -1,6 +1,7 @@
 import json
 from collections.abc import Iterator
 from contextlib import AbstractContextManager, contextmanager
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Never, Protocol
@@ -60,3 +61,12 @@ class JSONLSource:
         # Декодируем по одной строке, чтобы битый UTF-8 не мешал чтению остальных.
         with self.path.open("rb") as stream:
             yield _read_lines(stream)
+
+
+class InMemorySource:
+    def __init__(self, values: list[object]) -> None:
+        self._values = deepcopy(values)
+
+    @contextmanager
+    def open(self) -> Iterator[Iterator[SourceRecord]]:
+        yield (SourceRecord(n, deepcopy(item)) for n, item in enumerate(self._values, 1))

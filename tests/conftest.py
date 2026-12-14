@@ -24,3 +24,11 @@ def raw() -> dict[str, Any]:
 @pytest.fixture
 def submission(raw: dict[str, Any]) -> Submission:
     return parse_submission(raw)
+
+
+@pytest.fixture
+def context():
+    from labcheck.domain import Assignment
+    from labcheck.reports import AnalysisContext
+
+    return AnalysisContext(Assignment("assignment-01", "from typing import Iterable\n", ("solve",)))
